@@ -1,0 +1,12 @@
+# Sample CI/CD & Microservice Release Pipeline
+# Format: id | name | priority | estimatedMillis | maxRetries | dependencies
+checkout    | Checkout Source Code       | CRITICAL | 120 | 1 | -
+lint        | Static Code Analysis       | HIGH     | 180 | 0 | checkout
+unit-tests  | Run Unit Test Suite        | CRITICAL | 350 | 1 | checkout
+sec-scan    | Dependency Security Scan   | HIGH     | 260 | 1 | checkout
+build-api   | Compile & Package Service  | CRITICAL | 420 | 1 | lint,unit-tests
+build-ui    | Bundle Frontend Assets     | MEDIUM   | 300 | 0 | lint
+int-tests   | Integration Test Suite     | HIGH     | 500 | 2 | build-api,sec-scan
+deploy-stg  | Deploy to Staging Cluster  | CRITICAL | 280 | 1 | build-api,build-ui,int-tests
+smoke-test  | Post-Deploy Health Check   | CRITICAL | 150 | 2 | deploy-stg
+notify      | Publish Release Summary    | LOW      | 80  | 0 | smoke-test

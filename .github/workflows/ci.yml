@@ -1,0 +1,31 @@
+name: Java 21 Build & Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Compile main and test sources
+        run: |
+          mkdir -p out
+          javac --release 21 -d out $(find src/main/java src/test/java -name "*.java")
+
+      - name: Run unit & integration test suite
+        run: java -cp out com.scheduler.SchedulerTestSuite
+
+      - name: Run CLI demo smoke check
+        run: java -cp out com.scheduler.Main --demo --parallel
